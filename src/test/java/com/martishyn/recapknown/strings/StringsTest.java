@@ -1,4 +1,4 @@
-package com.martishyn.recapknown;
+package com.martishyn.recapknown.strings;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
