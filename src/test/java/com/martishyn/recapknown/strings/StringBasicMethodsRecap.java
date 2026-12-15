@@ -2,14 +2,17 @@ package com.martishyn.recapknown.strings;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
+import org.springframework.beans.propertyeditors.StringArrayPropertyEditor;
 
+import java.util.Map;
 import java.util.stream.Stream;
 
-public class StringSplitMethodTests {
+public class StringBasicMethodsRecap {
 
     @TestFactory
-    public Stream<DynamicTest> stringsShouldBeEqual() {
+    public Stream<DynamicTest> differentSplitTests() {
         var firstValue = "a,b,c";
         var secondValue = "a,b,,c,,";
         var thirdValue = "a,b,,c,,,";
@@ -42,5 +45,25 @@ public class StringSplitMethodTests {
             Assertions.assertArrayEquals(new String[]{"one", "two", "three"}, split);
         });
         return Stream.of(split1, split2, split3, split4, split5, split6);
+    }
+
+    @TestFactory
+    public Stream<DynamicTest> repeatTests() {
+        final Map.Entry<String, Integer> firstPairEntry = Map.entry("ab", 3);
+        final Map.Entry<String, Integer> secondPairEntry = Map.entry("-", 0);
+        DynamicTest repeat1 =  DynamicTest.dynamicTest("repeat() 3 times", () -> {
+            final String repeatedResult = firstPairEntry.getKey().repeat(firstPairEntry.getValue());
+            Assertions.assertEquals("ababab", repeatedResult);
+        });
+        DynamicTest repeat2 =  DynamicTest.dynamicTest("repeat() 0 times return empty string", () -> {
+            final String repeatedResult = secondPairEntry.getKey().repeat(secondPairEntry.getValue());
+            Assertions.assertEquals("", repeatedResult);
+        });
+        DynamicTest repeat3 =  DynamicTest.dynamicTest("repeat() < 0  times throws exception", () -> {
+            Assertions.assertThrows(IllegalArgumentException.class, () -> {
+                secondPairEntry.getKey().repeat(-1);
+            });
+        });
+        return Stream.of(repeat1, repeat2, repeat3);
     }
 }
