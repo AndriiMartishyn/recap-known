@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 
+import javax.xml.xpath.XPathEvaluationResult;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.StringJoiner;
@@ -93,7 +94,7 @@ public class StringBasicMethodsRecap {
 
     @TestFactory
     public Stream<DynamicTest> whiteSpacesStringsTests() {
-        String string = '\u2001'+"String    with    space"+ '\u2001';
+        String string = '\u2001' + "String    with    space" + '\u2001';
         String emptyString = "";
         String stringWithSpaces = "    ";
         String nullString = null;
@@ -102,10 +103,10 @@ public class StringBasicMethodsRecap {
             final String strip = string.strip();
             final String stringTrailing = string.stripTrailing();
             final String stripLeading = string.stripLeading();
-            Assertions.assertEquals('\u2001'+"String    with    space"+ '\u2001', trim);
+            Assertions.assertEquals('\u2001' + "String    with    space" + '\u2001', trim);
             Assertions.assertEquals("String    with    space", strip);
-            Assertions.assertEquals('\u2001'+ "String    with    space", stringTrailing);
-            Assertions.assertEquals("String    with    space"+ '\u2001', stripLeading);
+            Assertions.assertEquals('\u2001' + "String    with    space", stringTrailing);
+            Assertions.assertEquals("String    with    space" + '\u2001', stripLeading);
         });
         DynamicTest emptyVsBlankTests = DynamicTest.dynamicTest("Empty and Blank recap", () -> {
             Assertions.assertTrue(emptyString.isEmpty());
@@ -115,5 +116,105 @@ public class StringBasicMethodsRecap {
             Assertions.assertTrue(StringUtils.isBlank(nullString));
         });
         return Stream.of(trimVsStripTest, emptyVsBlankTests);
+    }
+
+    @TestFactory
+    public Stream<DynamicTest> searchAndExtractStringsTests() {
+        String toSearchIn = "hello world";
+        String extensionInput = "file.tar.gz";
+        DynamicTest searchString = DynamicTest.dynamicTest("IndexOf operations on string", () -> {
+            Assertions.assertEquals(4, toSearchIn.indexOf("o"));
+            Assertions.assertEquals(7, toSearchIn.lastIndexOf("o"));
+            Assertions.assertEquals(-1, toSearchIn.indexOf("xyz"));
+        });
+        DynamicTest substring = DynamicTest.dynamicTest("Should substring a word", () -> {
+            Assertions.assertEquals("world", toSearchIn.substring(6, 11));
+        });
+        DynamicTest substring2 = DynamicTest.dynamicTest("Should substring a word", () -> {
+            final int lastDotPosition = extensionInput.lastIndexOf(".");
+            Assertions.assertEquals("gz", extensionInput.substring(lastDotPosition + 1));
+        });
+        return Stream.of(searchString, substring, substring2);
+    }
+
+    @TestFactory
+    public Stream<DynamicTest> replaceAndTransformStringsTests() {
+        String replaceFirst = "a.b.c";
+        String replaceDate = "2026-12-15";
+        String wordToReverse = "World";
+        String wordToFindSymbolsIn = "banana";
+        String wordToCapitalize = "java string recap";
+        DynamicTest replaceTest = DynamicTest.dynamicTest("Should replaced dots with slash", () -> {
+            Assertions.assertEquals("a/b/c", replaceFirst.replace(".", "/"));
+        });
+        DynamicTest replaceAllTest = DynamicTest.dynamicTest("Should replaced all with slash as per regex", () -> {
+            Assertions.assertEquals("/////", replaceFirst.replaceAll(".", "/"));
+        });
+        DynamicTest reformatWithGroupsTests = DynamicTest.dynamicTest("Should reformat a date for another format", () -> {
+            Assertions.assertEquals("2026/12/15", replaceDate.replaceAll("\\-", "/"));
+        });
+        DynamicTest reverseWithoutLoopTest = DynamicTest.dynamicTest("Should reverse a word without a loop", () -> {
+            StringBuilder stringBuilder = new StringBuilder(wordToReverse);
+            final StringBuilder reverse = stringBuilder.reverse();
+            Assertions.assertEquals("dlroW", reverse.toString());
+        });
+        DynamicTest shouldCountSymbolsTest = DynamicTest.dynamicTest("Should count 'a' in 'banana' word", () -> {
+            final long count = wordToFindSymbolsIn.chars()
+                    .filter(c -> c == 'a')
+                    .count();
+            Assertions.assertEquals(3, count);
+        });
+        DynamicTest shouldCapitalizeTest = DynamicTest.dynamicTest("Should capitalize word with join/split/substring", () -> {
+            final String[] split = wordToCapitalize.split(" ");
+            final String capitalizedString = Arrays.stream(split)
+                    .map(part -> {
+                        final String firstLetter = part.substring(0, 1).toUpperCase();
+                        final String secondPart = part.substring(1);
+                        return firstLetter.concat(secondPart);
+                    }).collect(Collectors.joining(" "));
+            Assertions.assertEquals("Java String Recap", capitalizedString);
+        });
+        return Stream.of(replaceTest, replaceAllTest, reformatWithGroupsTests, reverseWithoutLoopTest, shouldCountSymbolsTest, shouldCapitalizeTest);
+    }
+
+    @TestFactory
+    public Stream<DynamicTest> compareToTests() {
+        DynamicTest compareToSignTest = DynamicTest.dynamicTest("\"apple\".compareTo(\"banana\") < 0 → apple goes first", () -> {
+            Assertions.assertTrue("apple".compareTo("banana") < 0);
+            Assertions.assertTrue("banana".compareTo("apple") > 0);
+            Assertions.assertEquals(0, "apple".compareTo("apple"));
+        });
+        DynamicTest compareToCharDifferenceTest = DynamicTest.dynamicTest("\"apple\".compareTo(\"banana\") = 'a' - 'b' = -1", () -> {
+            Assertions.assertEquals('a' - 'b', "apple".compareTo("banana"));
+            Assertions.assertEquals(-1, "apple".compareTo("banana"));
+        });
+        DynamicTest compareToCaseTest = DynamicTest.dynamicTest("\"b\".compareTo(\"B\") = 'b' - 'B' = 98 - 66 = 32 → uppercase goes first", () -> {
+            Assertions.assertTrue("b".compareTo("B") > 0);
+            Assertions.assertEquals(32, "b".compareTo("B"));
+        });
+        DynamicTest compareToPrefixTest = DynamicTest.dynamicTest("\"app\".compareTo(\"apple\") = length difference 3 - 5 = -2", () -> {
+            Assertions.assertEquals(-2, "app".compareTo("apple"));
+        });
+        DynamicTest compareToIgnoreCaseTest = DynamicTest.dynamicTest("\"b\".compareToIgnoreCase(\"B\") = 0", () -> {
+            Assertions.assertEquals(0, "b".compareToIgnoreCase("B"));
+        });
+        return Stream.of(compareToSignTest, compareToCharDifferenceTest, compareToCaseTest, compareToPrefixTest, compareToIgnoreCaseTest);
+    }
+
+    @TestFactory
+    public Stream<DynamicTest> concatenationOrderTests() {
+        DynamicTest stringFirstTest = DynamicTest.dynamicTest("\"a\" + 1 + 2 → a12, string first makes every + a concatenation", () -> {
+            Assertions.assertEquals("a12", "a" + 1 + 2);
+        });
+        DynamicTest numbersFirstTest = DynamicTest.dynamicTest("1 + 2 + \"a\" → 3a, numbers are added until a string appears", () -> {
+            Assertions.assertEquals("3a", 1 + 2 + "a");
+        });
+        DynamicTest parenthesesTest = DynamicTest.dynamicTest("\"a\" + (1 + 2) → a3, parentheses are evaluated first", () -> {
+            Assertions.assertEquals("a3", "a" + (1 + 2));
+        });
+        DynamicTest charsTest = DynamicTest.dynamicTest("'a' + 'b' + \"c\" → 195c, chars are added as numbers", () -> {
+            Assertions.assertEquals("195c", 'a' + 'b' + "c");
+        });
+        return Stream.of(stringFirstTest, numbersFirstTest, parenthesesTest, charsTest);
     }
 }
